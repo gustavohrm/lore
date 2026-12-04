@@ -1,98 +1,82 @@
 ---
 status: DRAFT
-last_updated: 2026-11-02
+last_updated: 2026-12-03
 scope: How Lore is named, sounds, and looks, and why each choice was made.
 ---
 
 # Brand
 
-This guideline records Lore's brand decisions and how to apply them: the name, the voice, and the visual identity. The files that carry the brand, such as logos, icons, and fonts, are cataloged where the project keeps its assets.
-
-<!--
-How to use this file. Delete this comment once the brand is filled in.
-
-- Fill in the sections that apply and delete the ones that do not. A small project may only need Name and Voice.
-- Record why each choice was made and, where real alternatives existed, which were rejected and why, as docs/guidelines/documentation.md requires. A brand decision without its reason gets reopened every time someone new joins.
-- If the brand lives elsewhere, for example a company brand published on its website or in a shared brand kit, do not copy it here. Replace the sections below with a link to that source, and keep only what is specific to this project: how the project's own name is written, which logo version it uses, and any refinement of the voice. A copy drifts from its source; a link does not.
-- Move the status to APPROVED once the decisions are agreed, and to IMPLEMENTED once the project's artwork, interface, and copy follow them.
--->
+This guideline records Lore's brand decisions and how to apply them: the name, the voice, and the visual identity. The files that carry the brand, such as logos, icons, and fonts, do not exist yet. It is a draft until the visual identity is chosen; the name and the voice below are decided.
 
 ## Name
 
-<!--
-- How the name is written in prose (capitalization, spacing), and where a system requires another form (domains, package scopes, handles, file names, bundle identifiers).
-- How it is pronounced, if that is not obvious.
-- What it means: the story the name tells, which may differ from how it was coined.
-- Why it was kept: what was checked (pronunciation across languages, collisions with other products, search noise, domains), on what date, and its known weaknesses, accepted with it. Nothing here is legal clearance; say so if no trademark search was done.
-- Rejected alternatives, as a table of name, meaning, and why it lost.
-- If the project names things under the brand (packages, features, plans), the rule for when something carries the brand name and when it gets a neutral one, and the vocabulary for neutral names.
--->
+The product is called **Lore**, with a capital L in prose and nowhere in all caps. Where a system needs another form it is `lore`: the repository (`gustavohrm/lore`), the Worker, and the private workspace scope (`@lore/app`, `@lore/web`, never published). It ships at `lore.coden.dev`.
+
+### What it means
+
+Lore is the accumulated story of a world: who did what to whom, which grudges are still open, which door nobody opens. That is what a roleplay builds message by message, and what the app exists to keep. The joke the name carries for free: the model will forget half of it by message forty, and Lore's job is to make sure the world does not.
+
+### Why it was kept
+
+Lore was the working name from the first commit and was kept on 2026-12-03 without a naming pass, because it says what the product is in one syllable that every roleplayer already uses. Its known weaknesses, accepted with it:
+
+- **Search.** "Lore" alone returns every game wiki on the internet. People will find it as "Lore roleplay" or by the domain.
+- **Generic.** It is a common English word, so it cannot be owned. No trademark search was done; this is a personal project, not a company.
 
 ## Voice
 
-The [documentation guidelines](documentation.md#voice) set the default voice for everything a person reads in this repository, with guardrails on where playfulness belongs. This section refines it for Lore: where the two differ on tone, this section wins for this project, and the guardrails hold either way. Leave it empty to use the default unchanged.
+The [documentation guidelines](documentation.md#voice) set the default voice: playful in documents that teach, plain in documents read to check or decide. Lore moves further toward playful, on purpose: it is a personal project meant to be fun to build and to use, and a roleplay app that talks like a bank would be lying about what it is. Where this section and the documentation guidelines differ on tone, this section wins. The guardrails there still hold, and the stricter ones below are added.
 
-<!--
-- Positioning, if the brand speaks to a market: who it is for, what it is, and the reason to believe it. List the assumptions it rests on until they are confirmed.
-- Personality: a few scales (serious to playful, restrained to expressive, technical to plain), where the brand sits on each, why, and the misreading to avoid.
-- Voice principles: each as a short rule with the same real sentence written in the brand's voice and in a nearby wrong voice.
-- How tone shifts by situation while the voice stays the same: errors and incidents, onboarding, marketing, social.
-- Words and constructions to use or avoid, including copy patterns that become noise when overused.
-- Taglines and messaging, if any: candidates with notes, the one adopted, and what was checked before adopting it.
--->
+### Personality
+
+| Scale                   | Position                                      | Why                                                                                                                                | Misreading to avoid                      |
+| ----------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Serious ↔ playful       | Playful, dark                                 | Stories with machines are absurd, sometimes grim, and frequently both. Pretending otherwise is the joke nobody laughs at.          | Edgy for its own sake; cruelty.          |
+| Sweet ↔ acid            | Acid                                          | Sarcasm aimed at the situation: token bills, forgetful models, characters who will not stay dead.                                  | Sneering at the user.                    |
+| Restrained ↔ expressive | Expressive in the margins, quiet in the story | The user's story is the content. The app's voice lives in empty states, loading lines, and docs, never inside a character's reply. | An interface that talks over the story.  |
+| Technical ↔ plain       | Plain, exact                                  | Users bring their own keys and pay their own bills, so every sentence about money, keys, or data says exactly what happens.        | Jargon about tokens and context windows. |
+
+### Where the voice goes
+
+- **Full voice:** the README, guides, the brand book, the site, onboarding, empty states, loading and waiting lines, and the bodies of commit messages and pull requests.
+- **Toned down, not stripped:** specifications, guidelines, references, code comments, and TSDoc. They are read to check or decide, so the fact comes first and a wink is rare and short.
+- **Literal, no jokes:** anything about security, API keys, payment, data loss, the age gate, the content disclaimer, and legal text. Also commit subjects and headings people search for, and code meant to be copied.
+- **Errors in the interface:** a short dark headline is allowed, but the next sentence states the cause and the fix in plain words, and the joke never replaces either. A user staring at an error at 2 a.m. gets one grin, then the answer.
+
+### Principles
+
+Each with the same sentence in Lore's voice and in a nearby wrong one.
+
+**Aim at the situation, never at the user.** Lore laughs at models, bills, the app itself, and the void. Never at the user, real people, real tragedies, health, or identity.
+
+> Right: "The model forgot your character's name. Again. Lore keeps it in the chat, so it will be back in the next reply."
+>
+> Wrong: "You forgot to give your character a name, genius."
+
+**Fact first, then the knife.** A reader who misses the joke, or reads through a translator, still gets everything.
+
+> Right: "Your key is stored only in this browser. Clear your site data and it is gone, along with every character you ever loved."
+>
+> Wrong: "Your keys live in the void now. Spooky!"
+
+**Deadpan, specific, short.** Understatement beats exclamation; a concrete detail beats a general one.
+
+> Right: "Generating. Somewhere, a GPU is sweating on your behalf."
+>
+> Wrong: "Hang tight! Our AI magic is working hard for you! ✨"
+
+**Honest about money.** Lore is free; the models are not. Say who pays, every time it matters.
+
+> Right: "Lore costs nothing. The model you pick does, and the invoice goes to you, not us."
+>
+> Wrong: "Unlimited free roleplay!"
+
+### Words
+
+- **Use:** character, chat, scenario, story, key, provider, model, reply. The user's side is "you".
+- **Avoid:** "AI magic", "assistant", "companion", "unleash", "seamless", "journey", emoji as punchlines, exclamation marks as excitement, and puns on the name Lore.
+- **Never** call a character a person, or imply the model feels anything. The dark joke works only because the app is clear-eyed about what is on the other end.
 
 ## Visual identity
 
-<!--
-The idea: the one thing the identity comes back to, and why the mark, colors, and motion follow from it.
--->
-
-### Logo
-
-<!--
-- The mark and the full logo, and which version to use where: color and one-color, dark and light artwork, the app icon and favicon. Say what "dark" and "light" mean in file names.
-- Construction: geometry, typeface and tracking of a wordmark, and the optical adjustments, precise enough to redraw it.
-- Clear space and minimum sizes, on screen and in print.
-- Misuse: what not to do, such as retyping the wordmark, recoloring, stretching, or placing it where it loses contrast.
-- Animation, if any: what moves, timing, easing, and what is shown when reduced motion is requested.
-- Rejected marks and why each lost.
--->
-
-### Color
-
-<!--
-- The palette as tokens, with the source format (for example OKLCH) and derived values (hex, RGB, print starting points), and the role of each.
-- Approved foreground and background pairings with their contrast ratios, and what each is approved for.
-- Proportion: how much of a layout each color may cover.
-- Which look is primary (dark or light), and how it relates to the interface's theme setting.
-- Why these values, and the palettes that were rejected.
--->
-
-### Typography
-
-<!--
-- Each typeface with its role, license, and fallback.
-- A type scale, if the brand sets one.
-- Why each typeface was chosen, and the alternatives rejected.
--->
-
-### Iconography and graphic elements
-
-<!--
-- The icon family, its license, and how icons are sized and colored next to text.
-- Graphic devices drawn from the identity, with rules for using them.
--->
-
-### Motion
-
-<!--
-- Durations, easing, and the one moment of play, if there is one.
-- How every animation honors reduced motion.
--->
-
-### Print and merchandise
-
-<!--
-- Export format, color conversion, and proofing notes for printers.
-- Which logo version to use for each process (one ink, embroidery, full color).
--->
+Not decided. The logo, colour, typography, iconography, and motion sections land here once a direction is chosen, with the rejected directions and why each lost.

@@ -1,6 +1,6 @@
 ---
 status: IMPLEMENTED
-last_updated: 2026-11-12
+last_updated: 2026-12-03
 scope: Index of the project documentation.
 ---
 
@@ -10,16 +10,12 @@ scope: Index of the project documentation.
 
 Every document in `docs/` is listed here. Adding, moving, or deleting one updates this index in the same change.
 
-<!--
-The project's overview documents, for example:
-
 ## Overview
 
-| Document                        | Contains                                    |
-| ------------------------------- | ------------------------------------------- |
-| [Architecture](architecture.md) | What goes where and why.                    |
-| [Roadmap](roadmap.md)           | Current focus, what is planned, what is not. |
--->
+| Document                        | Contains                                                                                    |
+| ------------------------------- | ------------------------------------------------------------------------------------------- |
+| [Architecture](architecture.md) | What goes where, the boundaries, and the decisions behind providers, storage, and hosting.  |
+| [Roadmap](roadmap.md)           | The MVP, what lands before the first stable release, what may come, and what was ruled out. |
 
 ## Guidelines
 
@@ -29,9 +25,7 @@ The project's overview documents, for example:
 | [Code](guidelines/code.md)                   | Naming, design, errors, inputs and state, testing practices, and documentation in code.                          |
 | [Documentation](guidelines/documentation.md) | Metadata, prompts, status and authority, recording decisions, exceptions, document roles, layout, and the voice. |
 | [Stack](guidelines/stack.md)                 | The conventions of the project's languages and the tools that check them.                                        |
-| [Security](guidelines/security.md)           | Secrets, untrusted input, what stays out of logs, and reviewing a change.                                        |
-
-<!-- The project's own guidelines, as rows of the table above. Delete the Brand row when the project has no brand guidelines or keeps them elsewhere. -->
+| [Security](guidelines/security.md)           | Secrets, API keys, foreign script, untrusted input, and reviewing a change.                                      |
 
 ## Repository references
 
@@ -41,13 +35,13 @@ The project's overview documents, for example:
 | [Tooling](tooling.md)     | Setup, how the scripts are implemented, the compiler and test runner configuration, narrowing a run, and adding a package.          |
 | [CI](ci.md)               | The verification jobs, the setup action, action pinning, dependency updates, and branch protection.                                 |
 
-<!-- The project's own references for one repository area or process (for example assets or releases), as a table with the same columns. -->
-
 ## Specifications
 
-| Document                            | Contains                                                               |
-| ----------------------------------- | ---------------------------------------------------------------------- |
-| [Tests](specs/tests.md)             | Test categories, where each lives, and coverage.                       |
-| [Stack tests](specs/stack-tests.md) | The stack's runners, file names, configuration, scripts, and commands. |
-
-<!-- The project's own specifications, as a table with the same columns, and any further sections such as guides for the people who use or run what the project ships. -->
+| Document                            | Contains                                                                                   |
+| ----------------------------------- | ------------------------------------------------------------------------------------------ |
+| [Tests](specs/tests.md)             | Test categories, where each lives, and coverage.                                           |
+| [Stack tests](specs/stack-tests.md) | The stack's runners, file names, configuration, scripts, and commands.                     |
+| [Chats](specs/chats.md)             | Creating, playing, and deleting chats, what the model is sent, and what is stored where.   |
+| [Providers](specs/providers.md)     | Supported providers, keys, models, streamed replies, and what each failure tells the user. |
+| [Content](specs/content.md)         | The age gate, the disclaimer, and where responsibility for content lies.                   |
+| [Context](specs/context.md)         | Draft: remembering a story beyond the context window, and tracking emotions.               |
