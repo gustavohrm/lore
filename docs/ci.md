@@ -1,0 +1,104 @@
+---
+status: IMPLEMENTED
+last_updated: 2026-12-03
+scope: The CI workflow, the shared setup action, action pinning, dependency updates, and branch protection.
+---
+
+# Continuous integration
+
+`.github/workflows/ci.yml` verifies every pull request, every merge-queue check, and, unless the project requires a merge queue, every push to `main`. It runs the same gate a contributor runs locally, `pnpm verify`, so a green run means the gate passed rather than that some CI-only approximation of it did. [Workspace](workspace.md) says what each check guarantees.
+
+## Toolchain
+
+Local and CI runs resolve the same versions, each declared once, and CI reads those same declarations rather than repeating a version. A version is raised in one place, and a machine that cannot satisfy it is told at install time instead of failing later in a way nobody can reproduce. [Workspace](workspace.md#toolchain) lists where each version is declared.
+
+Setup, the toolchain and an install from the lockfile, lives in the composite action `.github/actions/setup`, so every job that needs the project sets it up the same way. A lockfile that disagrees with the manifests fails the install rather than being rewritten in CI.
+
+## The workflow
+
+<!-- The workflow's jobs. A project that adds jobs or changes what `Verify` runs updates the table. -->
+
+| Job      | Runner          | Runs                                                 |
+| -------- | --------------- | ---------------------------------------------------- |
+| `Verify` | `ubuntu-latest` | `pnpm verify`, then the `Working tree is clean` step |
+
+By default there is no change-based selection: every run checks the whole workspace. A check that skips part of the workspace on a pull request lets that part reach `main` unverified, and a selection has to be maintained and can be wrong in ways a green run hides. A project whose full run grows too slow to wait for adds selection then, under three rules:
+
+- **The whole workspace is checked before the merge lands.** A merge queue does that: it runs the full check on the merge result and drops a pull request that fails it. A push run on `main` only reports afterwards, once the failure is already there. Without a queue, pull requests go green on their own packages while their merges fail on `main`, in packages those pull requests never touched ([codenhub/codenhub@702af904](https://github.com/codenhub/codenhub/commit/702af904)).
+- **A change to `.github/` runs everything.** A workflow or the setup action belongs to no package, so a selection by changed package selects nothing, and the run passes without exercising the change it was opened for ([codenhub/codenhub@3d9bfe8a](https://github.com/codenhub/codenhub/commit/3d9bfe8a)).
+- **The run asserts the ref it compares against.** A selection that compares against the base branch needs that ref in the checkout (`fetch-depth: 0`), and the job checks the ref exists before selecting: a tool that falls back to working-tree changes when the ref is missing would, in CI, check nothing and report success.
+
+`Working tree is clean` fails when a check has left a tracked or untracked file changed. A check that writes has changed what it was checking, so it is reported rather than passing.
+
+Runs for the same pull request cancel each other, because only the newest push is worth a verdict. A merge-queue run or a push to `main` is never cancelled to make way for a newer one: each is the authoritative check of a commit, so each is grouped by its commit rather than its branch. Grouping by branch would not hold that: a concurrency group holds one running and one pending run, and GitHub cancels the pending one when a third arrives, whatever `cancel-in-progress` says, so three quick pushes to `main` would leave the second without a verdict. The cost is that runs on `main` can run in parallel. The `merge_group` trigger never fires in a repository without a merge queue. A project that requires one removes the `push` trigger: the queue lands the exact commit it checked, so a push run would only repeat a passed check. The workflow's token is read-only (`permissions: contents: read`); a job that needs more asks for it on that job alone.
+
+<!-- Project-specific jobs, such as browser suites, a native build, a container image, or a database service, with what each runs and why it is a job of its own. -->
+
+## Changing the workflow
+
+Prefer adding a check to the gate over adding a step to the workflow. A step only CI can run is a step nobody can reproduce before pushing, and that is how CI turns into a second build system.
+
+### Pinning third-party actions
+
+Every action from another repository is referenced by full commit SHA, with the release it corresponds to in a trailing comment:
+
+```yaml
+uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+```
+
+A tag is a mutable pointer. `@v7` resolves to whatever its owner last pointed it at, so a compromised or simply retagged release changes what runs here without any change landing in this repository. A SHA cannot move, which turns an action upgrade into a reviewable diff. The comment carries the human-readable version, because a bare SHA says nothing about how far behind it is.
+
+The rule is all or nothing on purpose. Pinning some actions and not others is worse than pinning none: a reader cannot tell a reference that was reviewed from one that was missed. Adding an action means resolving its SHA in the same change. The repository's Actions settings can enforce the rule, refusing any workflow that references another repository's action by anything but a full SHA; that setting is dashboard state, so turn it on when the repository is created.
+
+`./.github/actions/setup` is deliberately not pinned. It is a path in this repository, already versioned by the commit under test.
+
+For a hand upgrade, resolve the new SHA with `gh` and update the comment alongside it:
+
+```sh
+gh api repos/actions/checkout/commits/v7.0.1 --jq .sha
+```
+
+## Dependency updates
+
+`.github/dependabot.yml` proposes weekly updates for the GitHub Actions, including the composite actions under `.github/actions/`, and for the stack's dependencies, as [Workspace](workspace.md#versions) describes. It moves an action's SHA and its version comment together, so a pin and its label cannot drift apart. Every update pull request is labelled `type:chore`.
+
+The groups take minor and patch updates only, so a week is one grouped pull request per ecosystem and directory. Dependabot groups each listed directory on its own, so the workflows and `.github/actions/*` can each get one: two pull requests for the actions in one week is the configuration working, not a duplicate. A major update arrives as a pull request of its own: it is a decision that may need code changes, and inside a group it would hold the routine updates back until it is dealt with.
+
+A dependency held back for a known breakage gets an `ignore` entry with the reason and the condition for removing it.
+
+Renovate does the same job, and was rejected: it runs as a GitHub App with a configuration of its own, while Dependabot is built into GitHub and already raises the repository's security updates.
+
+## Branch protection
+
+The workflow reports; it does not block on its own. What blocks is a branch protection rule or a ruleset on `main`, repository settings no file here can enforce. A ruleset does the same job with more control, and either works if nobody can bypass it. The recommended configuration:
+
+| Setting                | Value                                 |
+| ---------------------- | ------------------------------------- |
+| Required status checks | `Verify`, from the GitHub Actions app |
+| Pull request required  | Yes                                   |
+| Enforced for admins    | Yes, with no bypass actors            |
+| Force pushes, deletion | Refused                               |
+
+Binding the checks to the GitHub Actions app stops any other integration from reporting a passing check under the same name. Admin enforcement is what makes the rest hold: without it, a maintainer's direct push to `main` is stopped only by the `pre-push` hook, which `--no-verify` skips.
+
+Turn on "Automatically delete head branches" in the repository's general settings too; it is available on every plan. Deleting a merged branch is what makes GitHub retarget a pull request built on it to that branch's own base. With the branch left behind, the next pull request merges into it and never reaches `main`.
+
+<!-- The project's actual branch protection, if it differs from the recommendation above, and why: required reviews, extra required checks, up-to-date branches. -->
+
+## Other workflows
+
+The workflow above verifies; it does not deploy, release or publish. A project that does adds a workflow of its own and documents it here. The one below reviews, on request.
+
+<!-- Release, publish, and deployment workflows, with their triggers and credentials, and what CI still does not cover. -->
+
+### Claude review
+
+`.github/workflows/claude-review.yml` answers an `@claude` mention on a pull request, such as `@claude review`, through `anthropics/claude-code-action`, one of the on-demand reviewers [Contributing](../CONTRIBUTING.md#ai-review) lists. A comment that mentions it starts a run, so does a second mention after new pushes; any other comment starts a job that its condition skips at once. Each run spends the maintainer's Claude subscription, and the action is the gate: it ignores a mention from anyone without write access to the repository, and from bots, since `allowed_non_write_users` and `allowed_bots` are left unset. The job's condition also skips a comment from anyone who is not an owner, member, or collaborator before the job joins its per-pull-request queue: a queue holds one pending run and a newer one replaces it, so a mention the action would reject could otherwise discard a maintainer's queued review. Rejected: a label as the trigger. Adding one takes triage access, a gate no stronger in practice, and a label cannot carry instructions, such as what to focus on, nor ask again without being removed first.
+
+A comment run holds the secret whatever branch it reads, so its first step stops on a pull request from a fork, whose text could steer Claude toward the token. One worth a review is pushed to a branch here first. CodeQL reports the checkout of the pull request's head below as untrusted code in a privileged run (`actions/untrusted-checkout`, `actions/untrusted-checkout-toctou`); the alerts are dismissed as won't fix. Only a commenter with write access starts a run, a branch here can only be pushed by someone who already has it, nothing in the run executes the checkout, and the action restores `.claude/` and `.mcp.json` from a trusted branch before Claude reads them.
+
+The job comments as the Claude GitHub App, which the action reaches through the run's OIDC token (`id-token: write`); the app is installed on the repository. It reads the repository and writes only comments. Claude may read files and run `gh pr view`, `gh pr diff`, and `gh pr comment`, and Claude Code also runs read-only commands, such as `cat`, `head`, and `grep`, that the list leaves out. `--permission-mode default` keeps it from running anything else, where the action's default, auto mode, may run a tool the list leaves out.
+
+The workflow passes a `prompt`, which runs the action in agent mode rather than the tag mode a bare mention gets. Tag mode posts a progress comment that Claude fills in as it works, with a checklist and an account of what it read, so a review read like a reply in a conversation; it also grants its own `git add`, `commit`, `push`, and `rm` wrappers, which push with the Claude GitHub App's token whatever the job's `contents: read` says. Agent mode posts only what the prompt asks for: one inline comment per finding and one summary comment of a fixed shape, a line with the head commit and the count, then one line per finding. The action checks the commenter's write access in either mode. `--disallowedTools` still denies file edits and those git commands, in case a later version of the action grants them here too. The checkout is the pull request's head, since a comment run otherwise checks out the default branch. Claude can read the Claude GitHub App's token during a run, as the action's `docs/security.md` describes: it is in Claude's environment, where `gh` needs it, and the action also writes it into the `origin` URL in `.git/config`, whatever `use_commit_signing` says, a file Claude's read-only commands reach. The token stops working when the run ends. The repository is public, so anyone can leave a comment, and a comment Claude reads through `gh pr view` could ask it to repeat the token in its review; what keeps that unlikely is that the prompt tells Claude to read only the diff, the description, and the request, never the pull request's comments, and never to print a token. Those are instructions Claude usually follows, not a guarantee. The checkout saves no token of its own (`persist-credentials: false`). Rejected: denying reads of `.git` tool by tool, since any read-only command left off the list gets past it. The mention's text reaches Claude through an environment variable, so a mention can add a focus, as in `@claude review, focus on the cache`. It is the only comment Claude reads, so context the review needs from the conversation, such as a decision reached in a thread, goes in the mention itself.
+
+It holds one secret, `CLAUDE_CODE_OAUTH_TOKEN`, made with `claude setup-token` while signed in to the Claude account the reviews should be billed to; which account installed the GitHub App does not matter. It can spend a paid allowance: replace it at once if a run's log ever shows it, and revoke it from the Claude account when the workflow is removed. It is not a required check: a review is asked for, never awaited.

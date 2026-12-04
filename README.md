@@ -1,11 +1,30 @@
 # Lore
 
-Lore is a simple web-based AI chat application built fully on client-side. To use, you need to configure your own API keys.
+A roleplay app for LLMs that runs in your browser on your own API keys: your characters, your bill, your problem.
 
-The idea behind this project is to provide a better way to roleplay with AI models, by using prompt and context engineering to create a more realistic and engaging experience, similar to how you would interact with a human.
+## Repository
 
-The project is still in development and has only basic chat features implemented, but as name suggests, the goal is to create an app where you can build your own **Lore**.
+<!-- Where the code lives, such as the workspace members and what each holds, as items of the list below. -->
+
+- `docs/`: the guidelines, specifications, and references the code follows.
+
+## Development
+
+```sh
+nvm install
+pnpm install
+pnpm verify
+```
+
+`pnpm verify` runs every check CI runs. [Tooling](docs/tooling.md) describes each command.
+
+## Documentation
+
+- [Contributing](CONTRIBUTING.md): setup, branches, commits, validation, pull requests, and releases.
+- [Agent instructions](AGENTS.md): how AI agents work in this repository.
+- [Documentation](docs/README.md): the guidelines, specifications, and references.
+- [Security](SECURITY.md): how to report a vulnerability.
 
 ## License
 
-This project is available under the [MIT license](LICENSE).
+[MIT](LICENSE).
