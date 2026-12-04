@@ -1,5 +1,5 @@
 ---
-status: DRAFT
+status: APPROVED
 last_updated: 2026-12-03
 scope: How Lore is named, sounds, and looks, and why each choice was made.
 ---
