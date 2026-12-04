@@ -20,6 +20,10 @@ export interface Chat {
   character: Character;
   /** The character the user plays. */
   user: Character;
+  /** The provider that writes the character's replies in this chat. */
+  provider: ProviderId;
+  /** The model that writes them, a `ModelInfo.id` of {@link Chat.provider}. */
+  model: string;
   /** When the chat was created, in milliseconds since the epoch. */
   createdAt: number;
   /** When the chat last changed, in milliseconds since the epoch. The chat list sorts by it. */

@@ -38,7 +38,8 @@ Not supported, on purpose:
 ## Models
 
 - The model list comes from the provider (`TextProvider.listModels`), for the active key, when Settings opens and when the user asks to refresh it. Lore keeps no model list of its own, because it would be wrong by next Tuesday.
-- The active provider and model are a preference, not a property of a chat. Switching them applies to the next reply in every chat, and the story so far goes along unchanged.
+- Each chat has its own provider and model. A new chat starts with the ones the last chat was created or switched to, and the user can switch them in the chat at any time: the next reply comes from the new model, and the story so far goes along unchanged. A long horror story on a cheap model and a slow-burn romance on an expensive one can live side by side.
+- Keys are not per chat: each provider has one active key, which every chat on that provider uses.
 
 ## Replies
 

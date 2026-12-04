@@ -16,6 +16,7 @@ A new chat asks for:
 - **The character:** a name and a persona, the description the model plays from: personality, background, how they talk.
 - **The user's character:** a name and a persona, which can be as short as a role in the scenario.
 - **Title:** optional. Left empty, it is the character's name.
+- **Provider and model:** prefilled with the ones the last chat used, and switchable later, as [Providers](providers.md#models) describes.
 
 All but the title are required. Once the chat is created, the user either writes the first message or asks the character to open the scene.
 
@@ -45,12 +46,12 @@ When the chat is longer than the model's context window, the oldest messages are
 
 Everything stays in the browser that created it. Lore has no server and no account, so nothing is synced, backed up, or recoverable anywhere else.
 
-| What        | Where          | Contains                                                                   |
-| ----------- | -------------- | -------------------------------------------------------------------------- |
-| Chats       | IndexedDB      | Title, scenario, both characters, and when it was created and last played. |
-| Messages    | IndexedDB      | The chat it belongs to, who wrote it, its text, and when.                  |
-| API keys    | IndexedDB      | The provider, the label, the key, and when it was added.                   |
-| Preferences | `localStorage` | The active provider, key, and model, and interface settings.               |
+| What        | Where          | Contains                                                                                                |
+| ----------- | -------------- | ------------------------------------------------------------------------------------------------------- |
+| Chats       | IndexedDB      | Title, scenario, both characters, provider and model, and when it was created and last played.          |
+| Messages    | IndexedDB      | The chat it belongs to, who wrote it, its text, and when.                                               |
+| API keys    | IndexedDB      | The provider, the label, the key, and when it was added.                                                |
+| Preferences | `localStorage` | The active key for each provider, the provider and model for the next new chat, and interface settings. |
 
 The only data that leaves the browser is a request to the user's chosen provider: the prompt above, sent with the key. What the provider keeps, logs, or trains on is between the user and the provider, under the provider's terms.
 

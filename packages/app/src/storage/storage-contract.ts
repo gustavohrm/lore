@@ -9,6 +9,8 @@ export function testChat(overrides: Partial<Chat> & Pick<Chat, "id">): Chat {
     scenario: "A lighthouse, a storm, and a keeper who stopped answering the radio.",
     character: { name: "Marrow", persona: "The keeper. Polite, tired, hiding something." },
     user: { name: "Ines", persona: "A coast guard officer sent to check on him." },
+    provider: "openrouter",
+    model: "anthropic/claude-sonnet-5.5",
     createdAt: 1_000,
     updatedAt: 1_000,
     ...overrides,
