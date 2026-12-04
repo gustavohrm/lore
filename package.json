@@ -6,6 +6,7 @@
   "author": "Gustavo Motta",
   "type": "module",
   "scripts": {
+    "assets": "node scripts/assets.ts",
     "build": "pnpm -r --if-present run build",
     "format:check": "oxfmt --check && prettier --check --log-level warn \"**/*.md\"",
     "format:fix": "oxfmt && prettier --write --log-level warn \"**/*.md\"",

@@ -1,7 +1,17 @@
 /* Tailwind CSS v4 plus the CodenHub tokens, reset, layout helpers, and component classes. This entrypoint
    imports Tailwind itself, so nothing here imports "tailwindcss" again. */
 @import "@codenhub/styles/tw";
+/* The interface face, bundled with the app, so no page asks a font service for anything. */
+@import "@fontsource-variable/inter";
 
 /* Tailwind generates the classes it finds in the files it scans. The app's live in this package, which a host
    reaches through node_modules, where Tailwind does not look on its own. */
 @source ".";
+
+/* docs/guidelines/brand.md#colours records these. Actions keep the CodenHub neutrals: the lamp red is the
+   brand's, for the mark's cursor and the streaming cursor, and never means danger or a button. */
+@theme {
+  --font-default: "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  /* The deep lamp on light grounds, the lamp on dark ones. */
+  --color-lamp: light-dark(#c92324, #f1453f);
+}

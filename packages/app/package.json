@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@codenhub/styles": "catalog:",
+    "@fontsource-variable/inter": "catalog:",
     "react": "catalog:"
   },
   "devDependencies": {
