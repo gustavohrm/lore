@@ -5,6 +5,16 @@ packages:
 # Every version is declared once, here, and packages refer to it as `catalog:`, so the workspace can never
 # hold two versions of one dependency by accident. A new third-party dependency adds its version here.
 catalog:
+  "@codenhub/styles": 0.12.0
+  "@tailwindcss/vite": 4.3.5
+  "@types/react": 19.3.0
+  "@types/react-dom": 19.3.0
+  "@vitejs/plugin-react": 6.3.0
+  react: 19.3.1
+  react-dom: 19.3.1
+  tailwindcss: 4.3.5
+  vite: ^8.3.7
+  wrangler: 4.160.0
   "@types/node": ^26.6.6
   "@vitest/coverage-v8": ^5.1.0
   oxfmt: ^0.76.0
@@ -26,7 +36,11 @@ trustPolicyIgnoreAfter: 10080
 # TypeScript and Vitest ship their native binaries as optional dependencies. A dependency that needs one gets
 # an entry in the same change, with the reason in a comment, as `esbuild: true` for a package that fetches
 # its binary on install.
-allowBuilds: {}
+allowBuilds:
+  # Vite's bundler; its install script checks that the platform binary it ships resolved.
+  esbuild: true
+  # The Workers runtime Wrangler runs locally; its install script links the platform binary.
+  workerd: true
 
 # Makes pnpm refuse an install outside `engines` in package.json instead of only printing a warning, so a
 # mismatch surfaces before it turns into a failure no one can reproduce (docs/workspace.md, "Toolchain"). It lives

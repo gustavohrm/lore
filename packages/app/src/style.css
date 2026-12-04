@@ -1,0 +1,7 @@
+/* Tailwind CSS v4 plus the CodenHub tokens, reset, layout helpers, and component classes. This entrypoint
+   imports Tailwind itself, so nothing here imports "tailwindcss" again. */
+@import "@codenhub/styles/tw";
+
+/* Tailwind generates the classes it finds in the files it scans. The app's live in this package, which a host
+   reaches through node_modules, where Tailwind does not look on its own. */
+@source ".";

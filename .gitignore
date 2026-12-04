@@ -15,6 +15,7 @@ coverage
 *.tsbuildinfo
 test-results
 playwright-report
+.wrangler
 
 # Local environment and credentials; an example file is committed instead.
 .env
