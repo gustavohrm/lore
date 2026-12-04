@@ -25,7 +25,7 @@ Shown with the age gate, on the same screen, and accepted with it in one action.
 - Lore does not filter what the user asks for or what the model replies. Whatever the provider allows is what the user gets.
 - The user is responsible for what they generate and for following their provider's terms and the law where they live.
 - Requests go straight from the browser to the provider, with the user's key, and the provider bills the user. Lore never sees the key, the story, or the bill.
-- Characters are not people. A model does not feel, remember, or care, whatever its character says.
+- Characters are simulations. However convincing Lore makes them, nobody is on the other side: a model does not feel or care, whatever its character says.
 
 The exact wording lives in the interface strings and is reviewed as legal text: literal, no jokes. A change to the substance above changes this spec first.
 
@@ -33,8 +33,8 @@ The exact wording lives in the interface strings and is reviewed as legal text: 
 
 - Lore adds no content filter, refusal, or warning of its own to a prompt or a reply.
 - The system message Lore writes sets up the roleplay and nothing else. It does not ask the model to refuse or allow any kind of content.
-- When a provider refuses or filters a reply, Lore shows what the provider returned and, when the provider reports a content filter as the reason the reply ended, says so in one plain sentence. It does not retry with a different prompt to get around it.
-- Lore does not help get around a provider's rules: no jailbreak presets, no prompts shipped to bypass a policy. What a user writes in their own scenario and personas is theirs; Lore ships no such text.
+- When a provider refuses or filters a reply, Lore shows what the provider returned and, when the provider reports a content filter as the reason the reply ended, says so in one plain sentence.
+- What a user writes in their own scenario and personas is theirs to write, and Lore sends it as written.
 
 ## Where help is
 

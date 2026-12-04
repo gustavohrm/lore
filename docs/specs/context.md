@@ -6,7 +6,7 @@ scope: How Lore keeps a long story coherent beyond the model's context window, a
 
 # Context
 
-Models forget. Past the context window, the oldest messages fall out of the prompt, as [Chats](chats.md#what-the-model-sees) describes, and the character forgets their own sister's name. This spec is the plan for remembering on the model's behalf. It is a draft: the [roadmap](../roadmap.md) puts it after the MVP and before the first stable release, and the open questions below are settled when it is built.
+Models forget. Past the context window, the oldest messages fall out of the prompt, as [Chats](chats.md#what-the-model-sees) describes, and the character forgets their own sister's name. This spec is the first sketch of remembering on the model's behalf, and of the first two modules of the person simulation the [roadmap](../roadmap.md#where-this-is-going) describes: memory and emotions. Personality, humour, and the rest come later and get their own specs. It is a draft: the roadmap puts it after the MVP and before the first stable release, and the open questions below are settled when it is built.
 
 ## Goals
 
