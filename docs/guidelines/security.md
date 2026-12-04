@@ -1,6 +1,6 @@
 ---
 status: APPROVED
-last_updated: 2026-11-23
+last_updated: 2026-12-03
 scope: How code keeps the project's security commitments, for anyone writing or reviewing a change.
 ---
 
@@ -8,7 +8,9 @@ scope: How code keeps the project's security commitments, for anyone writing or 
 
 This document says how code handles secrets, untrusted input, and what leaves the process, so the same problem is solved the same way everywhere. Vulnerabilities are reported as [SECURITY.md](../../SECURITY.md) describes, never in a public issue.
 
-<!-- What the project protects and from whom: its trust boundary in a sentence or two, and the document that states what must hold (for example an architecture document or a spec of security invariants). Say that where that document and this one disagree, that document wins and this one is fixed. -->
+Lore has no server. What it protects lives in the user's browser: the user's API keys, which spend the user's money, and their chats, which exist nowhere else. The threats are a script that is not Lore's running in Lore's page, a key sent anywhere but its own provider, and a key or story leaking into something the user shares, such as a bug report or an export. [Architecture](../architecture.md) states the design this rests on, and [Providers](../specs/providers.md#keys) what users are promised about keys; where either disagrees with this document, they win and this one is fixed.
+
+Sections that start with "When the project serves web requests" or that describe a server, such as sessions, authorization, and stored tokens the project issues, do not apply until Lore has a server, which the [roadmap](../roadmap.md#ruled-out) rules out.
 
 ## Secrets
 
@@ -17,7 +19,7 @@ When the project stores or issues secrets:
 - **Random values** for anything security-relevant come from the runtime's cryptographically secure generator, such as `crypto.getRandomValues` in JavaScript or `secrets` in Python, injected where code needs to be testable. Never a general-purpose generator such as `Math.random` or `random`.
 - **High-entropy tokens** the project issues, such as session ids, one-time codes, reset tokens, and API keys, are stored as a digest, never as the value. A leaked database then holds nothing a client can present.
 - **Passwords** go through a memory-hard key derivation function where the runtime allows, with the algorithm and parameters stored next to each hash so they can be upgraded on the next login.
-- **Recoverable secrets**, ones the project must read back, are encrypted with an authenticated cipher, with a key id stored beside each ciphertext so the key can be rotated.
+- **Recoverable secrets**, ones the project must read back, are encrypted with an authenticated cipher, with a key id stored beside each ciphertext so the key can be rotated. Users' provider keys are the one exception, recorded under [API keys](#api-keys).
 - **Comparisons** of a secret or digest against input are constant-time.
 - **Showing a secret** happens once, in the response to the action that created it, and that response is never cached.
 - **Secrets in the repository** do not exist. Configuration reads them from the environment or a secret store; examples use obvious placeholders.
@@ -64,7 +66,24 @@ When the project serves web requests:
 - The project calls only services it needs for the feature at hand, or that its operator configured. No telemetry, update checks, or third-party lookups without a recorded decision and, where users are affected, a way to turn them off.
 - Every dependency is a trust decision. The rule in [Coding guidelines](code.md#architecture-and-design) on adding dependencies applies with extra force to anything that runs at install time or handles secrets.
 
-<!-- Domain rules: how this project's own boundaries are kept in code, one section per concern (for example permissions and capabilities, IPC commands, injected scripts, sessions, audit entries). Link each rule to the spec or test that enforces it. -->
+## API keys
+
+A user's provider key is a recoverable secret: Lore must send it back to the provider with every request.
+
+- **Stored unencrypted, in IndexedDB, as an exception** to [Recoverable secrets](#secrets). It is scoped to provider keys in the browser. Encrypting it would need a key to encrypt with, and in the browser that key sits in the same origin as the ciphertext: any script able to read IndexedDB can read the key and call the same decrypt function. It would protect against nothing a same-origin script cannot undo, and it would make a guarantee look stronger than it is. A passphrase the user types on every visit would protect a stolen disk image, at the cost of typing it every visit; it is not planned, and a user who needs it can ask through an issue. The protection that counts is keeping foreign script out of the page, below.
+- **Sent to its own provider's origin only**, in the header that provider expects, never in a URL. `PROVIDER_ORIGINS` in `packages/app/src/ai/types.ts` is the list.
+- **Never in a log, an error, a model list, or an export.** The provider contract suite feeds a known key through every failure and asserts no `ProviderError` contains it (`packages/app/src/ai/provider-contract.ts`). An export of chats, when it exists, leaves keys out.
+- **Shown masked** once saved, such as `sk-or-…a3f9`, and never copied back to the clipboard by Lore.
+- **Deleted on request**, from Settings, at once and for good.
+
+## Foreign script
+
+A script that runs in Lore's page can read every key, so keeping one out is the main defense.
+
+- The content security policy in `apps/web/src/public/_headers` allows scripts from Lore's own origin only, with no inline script and no `eval`, and network requests to Lore's origin and the provider origins only. `apps/web/src/headers.test.ts` fails when `script-src` loosens or `connect-src` drifts from `PROVIDER_ORIGINS`.
+- No third-party script, analytics, font, or widget loads at run time. Fonts and icons are bundled with the build.
+- Model output is untrusted input. A reply is rendered as Markdown with raw HTML disabled, never set as HTML, and links in it open with `rel="noopener noreferrer"`.
+- A dependency that ships code into the page is a trust decision, as [Outbound calls and dependencies](#outbound-calls-and-dependencies) says, held to it with extra care because it runs next to the keys.
 
 ## Reviewing a change
 
@@ -76,4 +95,6 @@ A change that touches any of the above names it in its pull request and adds or 
 - Does it add a permission, capability, endpoint, or outbound call? Is that named in the pull request and tested?
 - Does it read or write a file a user can edit? Does it follow every rule in [Files a user can edit](#files-a-user-can-edit), from checking each value to writing through a temporary file?
 
-<!-- Review questions specific to this project's boundaries. -->
+- Can the change put a key anywhere but a request to its own provider, including an error, a log, a console message, or an export?
+- Does it add a script, a style, a font, or a request from another origin? Does the content security policy still hold, and does `headers.test.ts` pass without being loosened?
+- Does it render text from a model or a user as HTML?

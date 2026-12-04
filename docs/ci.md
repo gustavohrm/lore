@@ -16,8 +16,6 @@ Setup, the toolchain and an install from the lockfile, lives in the composite ac
 
 ## The workflow
 
-<!-- The workflow's jobs. A project that adds jobs or changes what `Verify` runs updates the table. -->
-
 | Job      | Runner          | Runs                                                 |
 | -------- | --------------- | ---------------------------------------------------- |
 | `Verify` | `ubuntu-latest` | `pnpm verify`, then the `Working tree is clean` step |
@@ -32,7 +30,7 @@ By default there is no change-based selection: every run checks the whole worksp
 
 Runs for the same pull request cancel each other, because only the newest push is worth a verdict. A merge-queue run or a push to `main` is never cancelled to make way for a newer one: each is the authoritative check of a commit, so each is grouped by its commit rather than its branch. Grouping by branch would not hold that: a concurrency group holds one running and one pending run, and GitHub cancels the pending one when a third arrives, whatever `cancel-in-progress` says, so three quick pushes to `main` would leave the second without a verdict. The cost is that runs on `main` can run in parallel. The `merge_group` trigger never fires in a repository without a merge queue. A project that requires one removes the `push` trigger: the queue lands the exact commit it checked, so a push run would only repeat a passed check. The workflow's token is read-only (`permissions: contents: read`); a job that needs more asks for it on that job alone.
 
-<!-- Project-specific jobs, such as browser suites, a native build, a container image, or a database service, with what each runs and why it is a job of its own. -->
+This project adds no jobs. `pnpm verify` builds the web app, so a change that breaks the production build fails `Verify`.
 
 ## Changing the workflow
 
@@ -83,13 +81,11 @@ Binding the checks to the GitHub Actions app stops any other integration from re
 
 Turn on "Automatically delete head branches" in the repository's general settings too; it is available on every plan. Deleting a merged branch is what makes GitHub retarget a pull request built on it to that branch's own base. With the branch left behind, the next pull request merges into it and never reaches `main`.
 
-<!-- The project's actual branch protection, if it differs from the recommendation above, and why: required reviews, extra required checks, up-to-date branches. -->
-
 ## Other workflows
 
 The workflow above verifies; it does not deploy, release or publish. A project that does adds a workflow of its own and documents it here. The one below reviews, on request.
 
-<!-- Release, publish, and deployment workflows, with their triggers and credentials, and what CI still does not cover. -->
+There is no deployment workflow yet: a release is a deploy from a maintainer's machine, as [Contributing](../CONTRIBUTING.md#releasing) describes. CI does not run `apps/web/wrangler.jsonc`. `pnpm --filter @lore/web deploy:check` validates it and packs the upload without sending it; whether Cloudflare accepts the custom domain is only learned on the first deploy.
 
 ### Claude review
 

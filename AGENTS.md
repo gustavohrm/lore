@@ -1,6 +1,6 @@
 # Agent instructions
 
-<!-- What the project is, in two or three sentences, and what a mistake in it costs. Then the documents to read before changing anything, such as an architecture overview or a list of invariants. -->
+Lore is a roleplay app that runs entirely in the browser: it calls the user's model provider directly with the user's own API key and stores chats and keys in the browser. There is no server, so a mistake here cannot be fixed on our side: a leaked key costs the user money, and a storage bug deletes stories that exist nowhere else. Read [`docs/architecture.md`](docs/architecture.md) before changing anything, and the spec in [`docs/specs/`](docs/specs/) for the area you touch.
 
 This repository is docs-first. [`docs/README.md`](docs/README.md) indexes every document. [`CONTRIBUTING.md`](CONTRIBUTING.md) is the workflow every change follows, and [`docs/tooling.md`](docs/tooling.md) lists the commands. Before delivering a change, run the gate [`CONTRIBUTING.md`](CONTRIBUTING.md#validation) names, `pnpm verify` unless the project narrows it.
 
@@ -54,7 +54,11 @@ After:
 
 ## Project specifics
 
-<!-- Rules that hold only in this project, one bullet each with a bold lead, such as a boundary code must not cross, an invariant that every change keeps, or a generated file and the command that regenerates it. Delete this comment when there are none. -->
+- **The app never imports from a host.** `packages/app` reaches anything a host could lack through a contract, as [`docs/architecture.md`](docs/architecture.md#boundaries) records.
+- **A contract rule is a suite test.** A rule added to `TextProvider` or `Storage` is added to its conformance suite in the same change, and every implementation runs that suite.
+- **Keys go to their own provider and nowhere else.** Not to a log, an error, a test snapshot, an export, or another origin. [`docs/guidelines/security.md`](docs/guidelines/security.md#api-keys) has the rules.
+- **A new provider origin goes in two places.** `PROVIDER_ORIGINS` in `packages/app/src/ai/types.ts` and `connect-src` in `apps/web/src/public/_headers`; `apps/web/src/headers.test.ts` fails when they disagree.
+- **Interface text goes through i18n.** From the first feature on, every string shown to a user goes through `@codenhub/i18n`.
 
 ## Knowledge
 

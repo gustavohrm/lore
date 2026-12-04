@@ -1,6 +1,6 @@
 ---
 status: APPROVED
-last_updated: 2026-11-23
+last_updated: 2026-12-03
 scope: Coding conventions for every part of the project, in any language.
 ---
 
@@ -28,7 +28,7 @@ Name by domain intent. Avoid names that say only the type or the mechanism, such
 - Do not add compatibility layers unless there is a real consumer, persisted data, shipped behavior, or explicit requirement that needs one.
 - Do not add a dependency unless simple in-house code is clearly worse.
 
-<!-- Where the project's architecture is recorded (for example `docs/architecture.md`), its layout and dependency direction, runtime boundaries, and what code must do to cross them. -->
+[Architecture](../architecture.md) records the layout and its boundaries: `packages/app` holds the product, a host such as `apps/web` depends on it and never the other way, and the app reaches anything a host could lack through a contract the host implements. Each contract comes with a conformance suite every implementation runs.
 
 ### Fix it upstream
 
@@ -102,5 +102,3 @@ When a change touches a package's exports or its observable behavior or failures
 - Code MUST pass `pnpm verify`. [Workspace](../workspace.md) lists what it runs.
 - Do not fight the formatter's output.
 - Lint rules are enforceable project policy. Change the rule, or add a scoped override with its reason recorded, rather than ignoring it broadly. A local suppression comment says why it is there.
-
-<!-- Conventions that hold across the project's languages and are not in the stack guidelines. A second language with its own naming, formatter, and linter goes in the stack guidelines. -->

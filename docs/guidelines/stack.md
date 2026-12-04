@@ -59,10 +59,20 @@ An export needed only to compose entrypoints SHOULD stay out of public entrypoin
 
 oxlint checks the structure of the tags.
 
-<!-- How the project enforces or extends these TSDoc rules, such as a check that fails on an undocumented export, or the document that defines its package documentation. -->
+`packages/app` is private and has no published API, so these rules apply to what other modules in the workspace import, chiefly the contracts in `src/ai/types.ts` and `src/storage/types.ts`, whose TSDoc states the rules every implementation follows. No check fails on an undocumented export; review does.
 
 ## Formatting, linting, and type checking
 
 - oxfmt formats code and JSON, and Prettier formats Markdown. While working, `pnpm format:check`, `pnpm lint:check`, and `pnpm typecheck` run the gate's parts on their own; [Workspace](../workspace.md#root-scripts) lists them.
 
-<!-- Conventions for the project's frameworks and styling, for example a section per framework. -->
+## React
+
+- Function components and hooks only, written in `.tsx`, one exported component per file, named in PascalCase in a kebab-case file such as `chat-list.tsx`.
+- Components receive what they do with the outside world, such as a `TextProvider` or a `Storage`, through props or context, never by importing an implementation. Tests then pass a scripted provider or in-memory storage.
+- State lives in the lowest component that needs it. A store library arrives with the first state that several distant components share, not before.
+- An effect that starts a request aborts it on cleanup, through the request's `AbortSignal`.
+
+## Styling
+
+- Tailwind CSS v4 through `@codenhub/styles/tw`, imported once in `packages/app/src/style.css`, as [Architecture](../architecture.md#shared-presentation) records.
+- Use a `@codenhub/styles` component class, such as `.btn` or `.card`, where one fits, and Tailwind utilities for layout and spacing. A one-off color or size goes into a theme token instead of an arbitrary value.

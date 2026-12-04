@@ -1,6 +1,6 @@
 ---
 status: APPROVED
-last_updated: 2026-11-09
+last_updated: 2026-12-03
 scope: Test categories, where each lives, and coverage expectations.
 ---
 
@@ -53,4 +53,17 @@ The coverage script writes a report, as [stack tests](stack-tests.md#coverage) d
 
 Behavior that no automated test reaches is listed here with how it is verified instead, usually by hand, and why a suite was not added. A gap that is written down can be judged; a gap nobody recorded is found by a user.
 
-<!-- Project-specific categories and suites (for example conformance suites, a security suite, a second language's test runner), where they live, the gaps listed under "Not covered by automated tests", and per-area coverage targets. -->
+- **Real provider APIs.** No test calls a provider: the network costs money and needs a key, and a provider's answer changes under the test. Adapters are tested against stubbed responses through the provider contract suite, and checked by hand against each provider with a real key before the release that adds or changes one.
+- **Real IndexedDB.** The `Storage` suite runs in Node against the in-memory implementation. The IndexedDB implementation runs the same suite in a browser suite once it exists.
+- **The deployed headers.** `headers.test.ts` checks the `_headers` file, not what Cloudflare serves. After a deploy, the response headers of `lore.coden.dev` are checked by hand.
+
+## Conformance suites
+
+A contract the app defines ships with a suite that every implementation of it runs, as [Architecture](../architecture.md#contracts) records:
+
+| Contract       | Suite                                          | Implementations that run it |
+| -------------- | ---------------------------------------------- | --------------------------- |
+| `TextProvider` | `packages/app/src/ai/provider-contract.ts`     | The scripted provider       |
+| `Storage`      | `packages/app/src/storage/storage-contract.ts` | The in-memory storage       |
+
+A suite file exports a `describe…Contract` function and holds no tests of its own; the implementation's test file calls it, so the suite's tests are reported under that implementation.

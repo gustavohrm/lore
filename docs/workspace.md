@@ -1,6 +1,6 @@
 ---
 status: IMPLEMENTED
-last_updated: 2026-11-12
+last_updated: 2026-12-03
 scope: The root script names and what each guarantees, the shared tool configurations, the pinned toolchain, install rules, and how dependency versions are declared.
 ---
 
@@ -28,7 +28,7 @@ This document is the workspace's contract: the names of the root scripts and wha
 
 Keep these names as they are: CI, the git hooks and the agent instructions call them by name. There is no plain `format` script on purpose: when a name matches no script, pnpm runs the program of that name from `PATH` instead, and on Windows `format` is the system disk formatter. The explicit `format:check` and `format:fix` names avoid that. A script that only some projects need, such as `dev` or an end-to-end suite, is the project's to add.
 
-<!-- The project's own root scripts, as a table with the same columns, such as `dev`, `test:browser`, or a generator, and the checks `pnpm verify` runs after `test`. -->
+This project adds no root scripts. The app's own scripts, `dev`, `preview`, `preview:worker`, `deploy`, and `deploy:check`, live in `apps/web/package.json` and run with `pnpm --filter @lore/web <script>`; the [web app's README](../apps/web/README.md) says what each does.
 
 ## Configuration
 
@@ -46,7 +46,11 @@ Keep these names as they are: CI, the git hooks and the agent instructions call 
 
 The TypeScript and Vitest configurations depend on how the project runs its checks; [Tooling](tooling.md) describes them.
 
-<!-- The project's own configuration files, as a table with the same columns, such as an extra tsconfig for one runtime, a Rust toolchain, or a deployment config. -->
+| File                           | Configures                                                                                                                                          |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/web/vite.config.ts`      | The web build: React and Tailwind plugins, `src/` as the root, and `dist/` as the output.                                                           |
+| `apps/web/wrangler.jsonc`      | The Cloudflare Worker that serves the build: assets only, single-page fallback, and the `lore.coden.dev` custom domain.                             |
+| `apps/web/src/public/_headers` | The security headers on every response, including the content security policy. `apps/web/src/headers.test.ts` checks it against `PROVIDER_ORIGINS`. |
 
 ### Two formatters
 
@@ -57,8 +61,6 @@ oxfmt formats everything it understands except Markdown; Prettier formats only M
 Every third-party dependency version is declared once, in the catalog in `pnpm-workspace.yaml`, and referred to as `catalog:` in each `package.json`. The workspace therefore cannot hold two versions of one dependency by accident, and an upgrade is a one-line change that Dependabot can propose ([CI](ci.md#dependency-updates)). A workspace package depends on another as `workspace:*`, and a `peerDependencies` range says what a consumer may install, so neither is a catalog entry.
 
 `@types/node` never takes a major update from Dependabot. Node's types follow the Node.js release in `engines` and `.nvmrc`, and types for a newer Node accept APIs the pinned runtime does not have; they move by hand, with `.nvmrc`.
-
-<!-- Version rules only this project has, such as installing a published workspace package from its release through the catalog. -->
 
 ## Toolchain
 

@@ -15,7 +15,13 @@ pnpm install
 
 Setup also points git at `.githooks/` through `core.hooksPath`, so the hooks described below start working after it and not before. [Tooling](docs/tooling.md#setup) says where each version is pinned, what happens outside it, and how to point git at the hooks by hand.
 
-<!-- Prerequisites beyond the toolchain above, such as another toolchain or platform SDK, and the command that starts the project for development. -->
+Nothing else is needed to work on the app. To run it locally:
+
+```sh
+pnpm --filter @lore/web dev
+```
+
+Talking to a real model needs a key from a provider [Providers](docs/specs/providers.md) lists, billed to you. Tests never need one: every provider test runs against a stubbed or scripted provider.
 
 ## Changes
 
@@ -25,7 +31,8 @@ Setup also points git at `.githooks/` through `core.hooksPath`, so the hooks des
 - Update affected documentation in the same change as behavior, public API, exports, conventions, or decisions. Each contract has one owning document; references point to that owner rather than repeat its requirements.
 - Do not commit secrets, `.env` files, build artifacts, or unrelated changes.
 
-<!-- Change rules that hold only in this project, such as a generated file and the command that regenerates it, or invariants every change keeps and the test that proves each. -->
+- A new provider origin is added to `PROVIDER_ORIGINS` and to `connect-src` in `apps/web/src/public/_headers` in the same change; `apps/web/src/headers.test.ts` fails otherwise.
+- A rule added to the `TextProvider` or `Storage` contract is added to its conformance suite in the same change, as [Architecture](docs/architecture.md#contracts) records.
 
 ## Issues
 
@@ -42,8 +49,6 @@ Each issue carries one label from each group that applies:
 
 A single-package project has neither `pkg:` nor `app:` labels. `status:upstream` means the issue waits on a change in a dependency you maintain, as [below](#a-defect-found-mid-task) describes.
 
-<!-- Label groups only this project uses, as a table like the one above, such as where a defect surfaced for a project whose packages are used elsewhere. -->
-
 `.github/labels.sh` holds the list, one `label` line per label. Unless the project derives its `pkg:` and `app:` labels with a command of its own, recorded below, add a line in the change that adds the member. After editing the list, create or update the labels on GitHub through `gh` by running it:
 
 ```sh
@@ -59,8 +64,6 @@ git -c "alias.labels=!sh .github/labels.sh" labels
 It never deletes a label: deleting one strips it from every issue that carries it, so a label that is no longer listed is removed by hand.
 
 The `type:` and `status:` labels do not depend on the project, so a GitHub organization can set them as its default labels, and a new repository then starts with the labels the issue forms and Dependabot apply. Renaming a label on GitHub, rather than creating it again, keeps it on the issues that carry it.
-
-<!-- The project's own command for syncing the labels, when it derives `pkg:` and `app:` entries instead of listing them by hand. -->
 
 ### A defect found mid-task
 
@@ -125,7 +128,7 @@ One of `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `rever
 
 The area the change lands in, and optional. In a workspace, each member the project declares is an area: its scope is the member's name without a namespace such as an npm scope, and for a member nested a level deeper than its kind, such as `packages/plugins/vite`, the path below that level, as in `plugins/vite`. Repository-level areas use their own name, such as `ci`, `deps`, or `docs`. Leave it out when the change spans several.
 
-<!-- Scopes this project uses beyond the rule above, such as the areas of a single-package project, with what each covers. -->
+The scopes in use are `app` (`packages/app`) and `web` (`apps/web`), plus the repository-level ones.
 
 ### Subject
 
@@ -168,8 +171,6 @@ pnpm verify
 ```
 
 It runs the same checks CI runs. Report any step that was skipped or failed.
-
-<!-- The gate before delivering a change when it is not plain `pnpm verify`, such as a run narrowed to changed packages that CI completes, and checks `pnpm verify` does not run and when to run them, such as browser suites or a check for a generated file. -->
 
 ## Pull requests
 
@@ -221,7 +222,13 @@ Releasing is a maintainer action, and it is separate from merging. Merging chang
 
 Bump the version and record what users need to know in an ordinary pull request first; the release itself names a commit already on `main`.
 
-<!-- What a release is in this project, such as a version tag that publishes packages or an image, or a deployment, and the commands that make one. Write "This project has no releases yet." when it has none. -->
+A release is a deployment of `apps/web` to `lore.coden.dev`, from a commit on `main`:
+
+```sh
+pnpm --filter @lore/web deploy
+```
+
+It builds the app and uploads it to the Cloudflare Worker that `apps/web/wrangler.jsonc` configures, which needs a Cloudflare login with access to the account. `pnpm --filter @lore/web deploy:check` builds and validates the same upload without sending it. Nothing is published to a package registry. Nothing has been deployed yet.
 
 Pushing a release tag and deploying are outward-facing actions. An agent asks first and never does either on its own initiative.
 

@@ -1,6 +1,6 @@
 ---
 status: IMPLEMENTED
-last_updated: 2026-11-23
+last_updated: 2026-12-03
 scope: How documentation under `docs/` is structured, maintained, interpreted, and written, including this document.
 ---
 
@@ -28,7 +28,7 @@ Allowed statuses:
 ```yaml
 ---
 status: APPROVED
-last_updated: 2026-11-08
+last_updated: 2026-12-03
 scope: Area governed by this document.
 ---
 ```
@@ -140,7 +140,7 @@ A roadmap, when the project keeps one, records durable direction: current focus,
 
 Every document is listed in [`docs/README.md`](../README.md). Adding, moving, or deleting one updates that index in the same change.
 
-<!-- Project-specific additions to the layout: extra folders, where an exception register lives, documentation kept with packages. -->
+Each workspace member has a `README.md` that says what it holds and how a host or a test uses it; behavior it implements is specified in `docs/specs/`, not there. Exceptions are recorded next to the rule they bypass; there is no separate register.
 
 ## Agent instructions
 
