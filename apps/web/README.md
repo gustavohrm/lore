@@ -1,0 +1,22 @@
+# @lore/web
+
+The browser host: a Vite build of [`@lore/app`](../../packages/app), served from an assets-only Cloudflare Worker at `lore.coden.dev`. No server code runs; Cloudflare hands out files and the browser does the rest.
+
+## Scripts
+
+Run from the repository root with `pnpm --filter @lore/web <script>`:
+
+| Script           | Does                                                                                                        |
+| ---------------- | ----------------------------------------------------------------------------------------------------------- |
+| `dev`            | Starts the Vite dev server.                                                                                 |
+| `build`          | Builds the app into `dist/`.                                                                                |
+| `preview`        | Serves the built app with Vite.                                                                             |
+| `preview:worker` | Builds, then serves it through a local Worker, with the headers and routing of the real one.                |
+| `deploy`         | Builds and deploys to Cloudflare. A release; [Contributing](../../CONTRIBUTING.md#releasing) has the rules. |
+| `deploy:check`   | Builds and validates the deploy without sending it.                                                         |
+
+## Files
+
+- `src/index.html` and `src/main.tsx`: the page and the entry point that renders the app.
+- `src/public/_headers`: the security headers on every response. [Security](../../docs/guidelines/security.md#foreign-script) says why the content security policy is this strict, and `src/headers.test.ts` keeps it in line with the provider list.
+- `wrangler.jsonc`: the Worker configuration.
